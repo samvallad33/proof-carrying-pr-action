@@ -1,0 +1,56 @@
+name: Vestige Proof-Carrying PR
+description: Fails a PR unless its git tree has a green in-toto/DSSE test witness signed by a pinned did:key. 100% offline.
+author: Sam Valladares
+branding:
+  icon: check-circle
+  color: purple
+
+inputs:
+  trusted-keys:
+    description: did:key values that may sign proof bundles, one per line. Added to .vestige/trusted-keys on the base branch.
+    required: false
+    default: ''
+  require:
+    description: Commands that must be green, one per line. Added to .vestige/witness.toml on the base branch.
+    required: false
+    default: ''
+  strict:
+    description: When true, every allowlisted command in the bundle must be green.
+    required: false
+    default: 'false'
+  commit:
+    description: Commit to check. Defaults to the pull request head or pushed commit.
+    required: false
+    default: ''
+  base:
+    description: Branch from which trusted keys and required commands are read. Defaults to the PR base branch.
+    required: false
+    default: ''
+  vestige-version:
+    description: Vestige release tag used to build vestige-verify-proof.
+    required: false
+    default: 'v7.1.0'
+
+outputs:
+  verified:
+    description: 'true when every required command has a green, signed witness for the tree; false otherwise.'
+    value: ${{ steps.verify.outputs.verified }}
+  tree:
+    description: Git tree object id that was verified.
+    value: ${{ steps.verify.outputs.tree }}
+
+runs:
+  using: composite
+  steps:
+    - id: verify
+      shell: bash
+      env:
+        INPUT_TRUSTED_KEYS: ${{ inputs.trusted-keys }}
+        INPUT_REQUIRE: ${{ inputs.require }}
+        INPUT_STRICT: ${{ inputs.strict }}
+        INPUT_COMMIT: ${{ inputs.commit }}
+        INPUT_BASE: ${{ inputs.base }}
+        INPUT_VESTIGE_VERSION: ${{ inputs.vestige-version }}
+        PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
+      run: bash "${{ github.action_path }}/run.sh"
