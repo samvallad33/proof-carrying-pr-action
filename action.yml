@@ -29,7 +29,7 @@ inputs:
   vestige-version:
     description: Vestige release tag used to build vestige-verify-proof.
     required: false
-    default: 'v7.1.0'
+    default: 'v7.2.1'
 
 outputs:
   verified:
