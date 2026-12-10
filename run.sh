@@ -2,7 +2,7 @@
 set -euo pipefail
 
 workspace="${GITHUB_WORKSPACE:-$PWD}"
-vestige_tag="${INPUT_VESTIGE_VERSION:-v7.1.0}"
+vestige_tag="${INPUT_VESTIGE_VERSION:-v7.2.1}"
 
 out() {
   if [ -n "${GITHUB_OUTPUT:-}" ]; then
